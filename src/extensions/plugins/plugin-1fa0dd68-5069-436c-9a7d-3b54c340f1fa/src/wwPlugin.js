@@ -425,6 +425,8 @@ const setCookies = session => {
 
 const adminFunctions = {
     async _adminGetUsers() {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('listUsersWithRoles');
         if (!this.privateInstance) throw new Error('Invalid Supabase Auth configuration.');
         const response = await this.privateInstance.auth.admin.listUsers({
             page: 1,
@@ -433,8 +435,8 @@ const adminFunctions = {
         if (response.error) throw new Error(response.error.message, { cause: response.error });
         return await Promise.all(
             response.data.users.map(async user => ({
-                ...user,
                 ...user.user_metadata,
+                ...user,
                 enabled: true,
                 createdAt: user.created_at,
                 updatedAt: user.updated_at,
@@ -443,6 +445,8 @@ const adminFunctions = {
         );
     },
     async _adminGetUserRoles(userId) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('getUserRoles', { userId });
         if (!this.privateInstance) throw new Error('Invalid Supabase Auth configuration.');
         const roles = this.settings.publicData.userRoleTable
             ? (
@@ -455,6 +459,8 @@ const adminFunctions = {
         return roles;
     },
     async _adminCreateUser(data) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('createUser', data);
         const attributes = data.attributes.reduce(
             (obj, attribute) => ({ ...obj, [attribute.key]: attribute.value }),
             {}
@@ -468,8 +474,8 @@ const adminFunctions = {
         });
         if (response.error) throw new Error(response.error.message, { cause: response.error });
         return {
-            ...response.data?.user,
             ...response.data?.user?.user_metadata,
+            ...response.data?.user,
             enabled: true,
             createdAt: response.data.created_at,
             updatedAt: response.data.updated_at,
@@ -477,6 +483,8 @@ const adminFunctions = {
         };
     },
     async _adminUpdateUser(user, data) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('updateUser', { ...data, userId: user.id });
         const attributes = data.attributes.reduce(
             (obj, attribute) => ({ ...obj, [attribute.key]: attribute.value }),
             {}
@@ -489,20 +497,24 @@ const adminFunctions = {
         });
         if (response.error) throw new Error(response.error.message, { cause: response.error });
         return {
-            ...response.data.user,
             ...response.data.user.user_metadata,
+            ...response.data.user,
             enabled: true,
             createdAt: response.data.user.created_at,
             updatedAt: response.data.user.updated_at,
         };
     },
     async _adminUpdateUserPassword(user, password) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('updatePassword', { userId: user.id, password });
         const { error } = await this.privateInstance.auth.admin.updateUserById(user.id, {
             password: password,
         });
         if (error) throw new Error(error.message, { cause: error });
     },
     async _adminUpdateUserRoles(user, roles) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('updateUserRoles', { userId: user.id, roles });
         if (!this.settings.publicData.roleTable) {
             const text = 'No valid User Role table defined in Supabase Auth plugin configuration.';
             wwLib.wwNotification.open({ text, color: 'red' });
@@ -522,11 +534,15 @@ const adminFunctions = {
         }
     },
     async _adminDeleteUser(user) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('deleteUser', { userId: user.id });
         const { error } = await this.privateInstance.auth.admin.deleteUser(user.id);
         if (error) throw new Error(error.message, { cause: error });
     },
     /* Roles */
     async _adminGetRoles() {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('listRoles');
         if (!this.settings.publicData.roleTable) return [];
         const { data: roles, error } = await this.privateInstance.from(this.settings.publicData.roleTable).select();
         if (error) throw new Error(error.message, { cause: error });
@@ -537,6 +553,8 @@ const adminFunctions = {
         }));
     },
     async _adminCreateRole(name) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('createRole', { name });
         if (!this.settings.publicData.roleTable) {
             const text = 'No valid Role table defined in Supabase Auth plugin configuration.';
             wwLib.wwNotification.open({ text, color: 'red' });
@@ -554,6 +572,8 @@ const adminFunctions = {
         };
     },
     async _adminUpdateRole(roleId, name) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('updateRole', { roleId, name });
         const { data: roles, error } = await this.privateInstance
             .from(this.settings.publicData.roleTable)
             .update({ name })
@@ -567,6 +587,8 @@ const adminFunctions = {
         };
     },
     async _adminDeleteRole(roleId) {
+        if (getCurrentSupabaseSettings('supabaseAuth').privateApiKey?.startsWith('sb_secret_'))
+            return this.requestLegacyAdmin('deleteRole', { roleId });
         const { error } = await this.privateInstance
             .from(this.settings.publicData.roleTable)
             .delete()

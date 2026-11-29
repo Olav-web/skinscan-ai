@@ -223,6 +223,11 @@ export default {
                 isCollapsible: true,
                 properties: ['searchTitle', 'showSearch', 'searchBy', 'autoFocus'],
             },        
+            {
+                label: 'Accessibility',
+                isCollapsible: true,
+                properties: ['ariaLabel', 'ariaLabelledBy'],
+            },
             'formInfobox',
             ['fieldName', 'customValidation', 'validation'],
         ],
@@ -778,6 +783,21 @@ export default {
             states: true,
             bindable: true,
             responsive: true,
+        },
+        ariaLabel: {
+            label: 'Accessible label',
+            section: 'settings',
+            type: 'Text',
+            defaultValue: '',
+            bindable: true,
+            multiLang: true,
+        },
+        ariaLabelledBy: {
+            label: 'Label element ID',
+            section: 'settings',
+            type: 'Text',
+            defaultValue: '',
+            bindable: true,
         },
         fieldName: {
             label: 'Field name',

@@ -9,6 +9,7 @@ import type {
     ComponentState,
     ComponentDefinition,
     DesignInfo,
+    ExportConfigPatch,
     PluginSettings,
     Plugin,
     Collection,

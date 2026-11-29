@@ -27,6 +27,7 @@ export const useIntegrationsStore = defineStore('integrations', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each integration reads its own config
         config: any;
         isWorkspaceConnection?: boolean;
+        workspaceId?: string;
         projectHasAccess?: boolean;
         /**
          * A workspace connection's: whether the user may use it themselves, and so add it to the project or remove it.

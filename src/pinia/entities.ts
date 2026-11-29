@@ -53,6 +53,10 @@ export interface Page {
     data?: unknown;
     [key: string]: unknown;
 }
+export interface ExportConfigPatch {
+    option: 'builtZip' | 'rawZip' | 'github';
+    enabled: boolean;
+}
 export interface DesignInfo {
     runtimeStyleIdStart?: number;
     id?: string;
